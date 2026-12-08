@@ -583,6 +583,7 @@ export function ChatPanel({
         <textarea
           id="chat-input"
           ref={inputRef}
+          data-no-dictation // a déjà son propre micro
           className="min-h-12 resize-none bg-transparent px-2 py-1 outline-none"
           rows={2}
           maxLength={4000}
