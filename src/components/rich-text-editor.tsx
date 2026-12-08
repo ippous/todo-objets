@@ -522,6 +522,8 @@ function Toolbar({ editor, onImages }: { editor: Editor | null; onImages?: (file
           </label>
           <input
             id={urlId}
+            data-no-dictation
+            spellCheck={false}
             className="input min-h-9 flex-1 py-1 text-sm"
             placeholder="https://… (vide pour retirer le lien)"
             value={url}

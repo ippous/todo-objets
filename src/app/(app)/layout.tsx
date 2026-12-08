@@ -3,6 +3,7 @@ import { signOutAction } from "@/app/actions";
 import { NavLinks } from "@/components/nav-links";
 import { requireUser } from "@/lib/session";
 import { ChatWidget } from "@/components/chat-widget";
+import { FieldDictation } from "@/components/field-dictation";
 import { getDb } from "@/db";
 import { AI_PROVIDER_LABEL, AI_PROVIDERS, getAiSettings } from "@/lib/ai";
 
@@ -41,6 +42,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         </form>
       </header>
       <main className="flex-1 px-4 pt-2 pb-36 sm:px-6 sm:pb-24">{children}</main>
+      <FieldDictation />
       <ChatWidget providers={providers} defaultProvider={ai.defaultProvider} userId={user.id} isAdmin={user.role === "admin"} />
       <nav
         aria-label="Navigation principale"
