@@ -16,3 +16,11 @@ export async function purge(page: Page, marker: string) {
   if (res.status() === 401) return; // pas de session : le test n'a rien pu créer
   expect(res.ok(), `purge ${marker} : ${res.status()} ${await res.text()}`).toBeTruthy();
 }
+
+/** Choisit l'objet d'une tâche : le premier de l'arbre, ou celui trouvé en cherchant `search`. */
+export async function chooseObject(page: Page, search?: string) {
+  const field = page.getByRole("combobox", { name: "Objet concerné" });
+  await field.click();
+  if (search) await field.fill(search);
+  await page.getByRole("listbox", { name: "Objets" }).getByRole("option").first().click();
+}

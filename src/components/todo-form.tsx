@@ -10,6 +10,7 @@ import type { AiChoice } from "./task-ai";
 import type { ObjectOption } from "@/lib/options";
 import { TaskIcon } from "@/lib/task-icons";
 import { FormError } from "./submit";
+import { ObjectPicker } from "./object-picker";
 import { DependencyPicker, type DependencyCandidate } from "./dependency-picker";
 
 type Values = Pick<
@@ -99,19 +100,13 @@ export function TodoForm({
           <span>Titre</span>
           <input className="input" name="title" required maxLength={200} defaultValue={values?.title} autoFocus={!values} />
         </label>
-        <label className="field">
-          <span>Objet concerné</span>
-          <select className="input" name="objectId" required defaultValue={values?.objectId ?? objectId ?? ""}>
-            <option value="" disabled>
-              Choisir dans l&apos;arbre…
-            </option>
-            {objects.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ObjectPicker
+          name="objectId"
+          label="Objet concerné"
+          objects={objects}
+          defaultValue={values?.objectId ?? objectId}
+          required
+        />
         <DescriptionField
           owner={{ kind: "tache", id: description.todoId }}
           storage={description.storage}
@@ -120,7 +115,7 @@ export function TodoForm({
           defaultValue={values?.description}
           commandContext={{
             titre: values?.title ?? null,
-            objet: objects.find((o) => o.id === (values?.objectId ?? objectId))?.label.replace(/^[\s└]+/, "") ?? null,
+            objet: objects.find((o) => o.id === (values?.objectId ?? objectId))?.name ?? null,
           }}
         />
         {afterDescription}
