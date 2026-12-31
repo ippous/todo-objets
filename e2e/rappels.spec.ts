@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { purge, testMarker } from "./helpers";
+import { chooseObject, purge, testMarker } from "./helpers";
 
 const EMAIL = process.env.E2E_EMAIL ?? "ippous@gmail.com";
 const SECRET = process.env.E2E_SECRET ?? "test-local";
@@ -40,7 +40,7 @@ test("échéance avec heure, schéma de rappel créé par l'admin et choisi sur 
   // Tâche avec date, heure et ce schéma
   await page.goto("/taches/nouvelle");
   await page.getByLabel("Titre", { exact: true }).fill(`Vétérinaire ${m}`);
-  await page.getByLabel("Objet concerné").selectOption({ index: 1 });
+  await chooseObject(page);
   const time = page.getByLabel("Heure (facultative)");
   await expect(time).toBeDisabled();
   await page.getByLabel("Échéance", { exact: true }).fill("2099-03-12");
