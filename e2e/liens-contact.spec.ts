@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { purge, testMarker } from "./helpers";
+import { chooseObject, purge, testMarker } from "./helpers";
 
 const EMAIL = process.env.E2E_EMAIL ?? "ippous@gmail.com";
 const SECRET = process.env.E2E_SECRET ?? "test-local";
@@ -23,7 +23,7 @@ test("$$tel, $$mail, $$what, $$contact insèrent des liens d'action", async ({ p
   const m = testMarker(info);
   await page.goto("/taches/nouvelle");
   await page.getByLabel("Titre", { exact: true }).fill(`Appeler le maréchal ${m}`);
-  await page.getByLabel("Objet concerné").selectOption({ index: 1 });
+  await chooseObject(page);
   const desc = page.getByRole("textbox", { name: "Description", exact: true });
   await desc.click();
 

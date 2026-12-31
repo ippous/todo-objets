@@ -65,3 +65,41 @@ test("arbre : rechercher un objet et l'ouvrir", async ({ page }, info) => {
   await box.fill(`introuvable ${suffix}`);
   await expect(page.getByText(`Aucun objet ne correspond à « introuvable ${suffix} ».`)).toBeVisible();
 });
+
+test("nouvelle tâche : rechercher l'objet concerné", async ({ page }, info) => {
+  const suffix = testMarker(info);
+  const grange = `Grange ${suffix}`;
+  const ecurie = `Écurie ${suffix}`;
+  await login(page);
+  await page.goto("/objets/nouveau");
+  await createObject(page, grange);
+  await page.getByRole("link", { name: "Ajouter un sous-objet" }).click();
+  await createObject(page, ecurie);
+
+  await page.goto("/taches/nouvelle");
+  await page.getByLabel("Titre", { exact: true }).fill(`Curer ${suffix}`);
+  const field = page.getByRole("combobox", { name: "Objet concerné" });
+  // Sans objet choisi, l'envoi est bloqué
+  await page.getByRole("button", { name: "Créer la tâche" }).click();
+  await expect(page).toHaveURL(/\/taches\/nouvelle/);
+  expect(await field.evaluate((el: HTMLInputElement) => el.validity.valid)).toBe(false);
+
+  // Recherche sans accents, par le chemin : « grange ecurie »
+  await field.fill(`grange ecurie ${suffix}`);
+  const list = page.getByRole("listbox", { name: "Objets" });
+  await expect(list.getByRole("option")).toHaveCount(1);
+  await expect(list.getByRole("option")).toContainText(grange);
+  await field.press("Enter");
+  await expect(field).toHaveValue(`${grange} › ${ecurie}`);
+  await expect(list).toBeHidden();
+
+  await field.fill("zzz introuvable");
+  await expect(page.getByText("Aucun objet ne correspond à « zzz introuvable »")).toBeVisible();
+  await field.press("Escape");
+  await expect(field).toHaveValue(`${grange} › ${ecurie}`);
+
+  await page.getByRole("button", { name: "Créer la tâche" }).click();
+  await page.goto(`/taches?q=${encodeURIComponent(`Curer ${suffix}`)}`);
+  await page.getByRole("link", { name: `Curer ${suffix}` }).click();
+  await expect(page.getByRole("combobox", { name: "Objet concerné" })).toHaveValue(`${grange} › ${ecurie}`);
+});
